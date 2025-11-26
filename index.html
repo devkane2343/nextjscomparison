@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next.js 15 vs 14: The Battle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 1.8em;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .battle-arena {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 10px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .fighter {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .fighter:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+        }
+
+        .fighter::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+        }
+
+        .fighter.v14::before {
+            background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .fighter.v15::before {
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .fighter-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .version {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .v14 .version {
+            color: #f5576c;
+        }
+
+        .v15 .version {
+            color: #4facfe;
+        }
+
+        .health-bar {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .health-fill {
+            height: 100%;
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .v14 .health-fill {
+            background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .v15 .health-fill {
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .stats {
+            display: grid;
+            gap: 6px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .stat {
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .stat:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .stat.active {
+            background: #e3f2fd;
+        }
+
+        .v14 .stat.active {
+            border-left-color: #f5576c;
+        }
+
+        .v15 .stat.active {
+            border-left-color: #4facfe;
+        }
+
+        .stat-title {
+            font-weight: bold;
+            margin-bottom: 3px;
+            font-size: 0.85em;
+        }
+
+        .stat-value {
+            color: #666;
+            font-size: 0.75em;
+            line-height: 1.3;
+        }
+
+        .battle-controls {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 8px 20px;
+            font-size: 0.9em;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            font-weight: bold;
+            margin: 0 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .verdict {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.5s ease;
+            max-height: 0;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .verdict.show {
+            opacity: 1;
+            transform: scale(1);
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .verdict h2 {
+            color: #4facfe;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .verdict p {
+            color: #666;
+            font-size: 0.8em;
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+
+        .winner-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 6px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-top: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        .winner-badge.v15-winner {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .score {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .battle-arena {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .btn {
+                margin: 10px 0;
+                display: block;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚔️ Next.js: The Ultimate Showdown</h1>
+        <p class="subtitle">Click features to compare • Watch the battle unfold</p>
+
+        <div class="battle-arena">
+            <!-- Next.js 14 -->
+            <div class="fighter v14">
+                <div class="fighter-header">
+                    <div class="version">Next.js 14</div>
+                    <div class="score" id="score14">75</div>
+                </div>
+                <div class="health-bar">
+                    <div class="health-fill" id="health14" style="width: 75%">75%</div>
+                </div>
+                <div class="stats" id="stats14">
+                    <div class="stat" data-category="caching" data-version="14">
+                        <div class="stat-title">🗄️ Caching</div>
+                        <div class="stat-value">Aggressive by default - fights you for fresh data</div>
+                    </div>
+                    <div class="stat" data-category="performance" data-version="14">
+                        <div class="stat-title">⚡ Performance</div>
+                        <div class="stat-value">Webpack bundler - slower dev experience</div>
+                    </div>
+                    <div class="stat" data-category="react" data-version="14">
+                        <div class="stat-title">⚛️ React Version</div>
+                        <div class="stat-value">React 18 - solid but not cutting edge</div>
+                    </div>
+                    <div class="stat" data-category="apis" data-version="14">
+                        <div class="stat-title">🔧 Request APIs</div>
+                        <div class="stat-value">Mostly synchronous - older patterns</div>
+                    </div>
+                    <div class="stat" data-category="stability" data-version="14">
+                        <div class="stat-title">🛡️ Stability</div>
+                        <div class="stat-value">Battle-tested, production-proven</div>
+                    </div>
+                    <div class="stat" data-category="dashboards" data-version="14">
+                        <div class="stat-title">📊 Dashboards</div>
+                        <div class="stat-value">Requires export dynamic = 'force-dynamic' everywhere</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Next.js 15 -->
+            <div class="fighter v15">
+                <div class="fighter-header">
+                    <div class="version">Next.js 15</div>
+                    <div class="score" id="score15">95</div>
+                </div>
+                <div class="health-bar">
+                    <div class="health-fill" id="health15" style="width: 95%">95%</div>
+                </div>
+                <div class="stats" id="stats15">
+                    <div class="stat" data-category="caching" data-version="15">
+                        <div class="stat-title">🗄️ Caching</div>
+                        <div class="stat-value">Opt-in by default - fresh data without fighting</div>
+                    </div>
+                    <div class="stat" data-category="performance" data-version="15">
+                        <div class="stat-title">⚡ Performance</div>
+                        <div class="stat-value">Turbopack stable - blazing fast builds & HMR</div>
+                    </div>
+                    <div class="stat" data-category="react" data-version="15">
+                        <div class="stat-title">⚛️ React Version</div>
+                        <div class="stat-value">React 19 - useOptimistic, Server Actions stable</div>
+                    </div>
+                    <div class="stat" data-category="apis" data-version="15">
+                        <div class="stat-title">🔧 Request APIs</div>
+                        <div class="stat-value">Async APIs - modern, cleaner code patterns</div>
+                    </div>
+                    <div class="stat" data-category="stability" data-version="15">
+                        <div class="stat-title">🛡️ Stability</div>
+                        <div class="stat-value">Newer, but polished and production-ready</div>
+                    </div>
+                    <div class="stat" data-category="dashboards" data-version="15">
+                        <div class="stat-title">📊 Dashboards</div>
+                        <div class="stat-value">Just fetch your data - it works, no config gymnastics</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="battle-controls">
+            <button class="btn" onclick="startBattle()">⚔️ Start Battle</button>
+            <button class="btn" onclick="resetBattle()">🔄 Reset</button>
+            <button class="btn" onclick="showVerdict()">👑 Show Verdict</button>
+        </div>
+
+        <div class="verdict" id="verdict">
+            <h2>🏆 The Winner: Next.js 15</h2>
+            <p><strong>Caching Sanity:</strong> The biggest win is escaping Next.js 14's aggressive default caching. No more fighting the framework for fresh data - critical for dashboards and real-time apps.</p>
+            <p><strong>Performance & Tooling:</strong> Stable Turbopack delivers faster builds and hot-reload. React 19 support brings improved streaming and modern hooks.</p>
+            <p><strong>Modern API Design:</strong> Async request APIs (cookies, headers, params) lead to cleaner, more future-proof code patterns.</p>
+            <p><strong>Real-World Impact:</strong> For dynamic applications like live transcription, dashboards, or SaaS platforms, Next.js 15 excels without configuration gymnastics.</p>
+            <p><strong>When to use 14:</strong> Existing stable projects or teams prioritizing battle-tested stability over cutting-edge features.</p>
+            <div class="winner-badge v15-winner">Next.js 15 - Start Here in 2025! 🚀</div>
+        </div>
+    </div>
+
+    <script>
+        let scores = { v14: 75, v15: 95 };
+        const categories = {
+            caching: { v14: -5, v15: 10 },
+            performance: { v14: -3, v15: 8 },
+            react: { v14: 0, v15: 7 },
+            apis: { v14: -2, v15: 5 },
+            stability: { v14: 5, v15: 3 },
+            dashboards: { v14: -8, v15: 12 }
+        };
+
+        // Add click listeners to stats
+        document.querySelectorAll('.stat').forEach(stat => {
+            stat.addEventListener('click', function() {
+                const category = this.dataset.category;
+                const version = this.dataset.version;
+                
+                // Remove all active classes
+                document.querySelectorAll('.stat').forEach(s => s.classList.remove('active'));
+                
+                // Add active class to both versions of same category
+                document.querySelectorAll(`[data-category="${category}"]`).forEach(s => {
+                    s.classList.add('active');
+                });
+
+                // Update scores
+                updateScores(category);
+            });
+        });
+
+        function updateScores(category) {
+            if (category && categories[category]) {
+                scores.v14 = Math.max(0, Math.min(100, scores.v14 + categories[category].v14));
+                scores.v15 = Math.max(0, Math.min(100, scores.v15 + categories[category].v15));
+                
+                updateDisplay();
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('score14').textContent = scores.v14;
+            document.getElementById('score15').textContent = scores.v15;
+            document.getElementById('health14').style.width = scores.v14 + '%';
+            document.getElementById('health14').textContent = scores.v14 + '%';
+            document.getElementById('health15').style.width = scores.v15 + '%';
+            document.getElementById('health15').textContent = scores.v15 + '%';
+        }
+
+        function startBattle() {
+            scores = { v14: 75, v15: 75 };
+            updateDisplay();
+
+            const categories = ['caching', 'performance', 'react', 'apis', 'stability', 'dashboards'];
+            let index = 0;
+
+            document.querySelectorAll('.stat').forEach(s => s.classList.remove('active'));
+
+            const interval = setInterval(() => {
+                if (index >= categories.length) {
+                    clearInterval(interval);
+                    setTimeout(showVerdict, 500);
+                    return;
+                }
+
+                document.querySelectorAll('.stat').forEach(s => s.classList.remove('active'));
+                document.querySelectorAll(`[data-category="${categories[index]}"]`).forEach(s => {
+                    s.classList.add('active');
+                });
+
+                updateScores(categories[index]);
+                index++;
+            }, 800);
+        }
+
+        function resetBattle() {
+            scores = { v14: 75, v15: 95 };
+            updateDisplay();
+            document.querySelectorAll('.stat').forEach(s => s.classList.remove('active'));
+            document.getElementById('verdict').classList.remove('show');
+        }
+
+        function showVerdict() {
+            document.getElementById('verdict').classList.add('show');
+        }
+    </script>
+</body>
+</html>
